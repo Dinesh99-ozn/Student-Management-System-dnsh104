@@ -1,0 +1,48 @@
+// Local-only pipeline. Runs the parts of Jenkinsfile that don't require
+// AWS/GitHub: checkout, sanity-check the deploy files exist, run unit
+// tests for all three services. Once CodeCommit/GitHub + AWS are wired
+// up, the job gets pointed at Jenkinsfile (the full one) instead.
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                sh 'test -f buildspec.yml'
+                sh 'test -f deploy/docker-compose.aws.yml'
+                sh 'test -f .ebextensions/01-platform.config'
+                echo 'All expected deployment files are present.'
+            }
+        }
+
+        stage('Run unit tests') {
+            parallel {
+                stage('Auth') {
+                    steps { sh 'cd services/auth-service && npm ci && npm test -- --runInBand' }
+                }
+                stage('Student') {
+                    steps { sh 'cd services/student-service && npm ci && npm test -- --runInBand' }
+                }
+                stage('Academic') {
+                    steps { sh 'cd services/academic-service && npm ci && npm test -- --runInBand' }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Local pipeline green: checkout, file validation, and all unit tests passed.'
+        }
+        failure {
+            echo 'Local pipeline failed — check the stage logs above.'
+        }
+    }
+}

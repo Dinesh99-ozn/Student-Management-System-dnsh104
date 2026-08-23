@@ -1,0 +1,7 @@
+git:latest
+workflow-aggregator:latest
+job-dsl:latest
+credentials-binding:latest
+aws-credentials:latest
+timestamper:latest
+ws-cleanup:latest
