@@ -1,0 +1,1 @@
+Do not commit real database passwords or JWT secrets here. For the final AWS deployment, replace the placeholder values through Elastic Beanstalk environment properties or a secrets-management approach approved by the module.

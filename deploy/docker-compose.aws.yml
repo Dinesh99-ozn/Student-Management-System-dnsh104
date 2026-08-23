@@ -1,0 +1,65 @@
+﻿services:
+  auth-service:
+    image: ${ECR_REGISTRY}/${ECR_REPOSITORY_PREFIX}-auth:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      PORT: 4001
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:4001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  student-service:
+    image: ${ECR_REGISTRY}/${ECR_REPOSITORY_PREFIX}-student:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      PORT: 4002
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:4002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  academic-service:
+    image: ${ECR_REGISTRY}/${ECR_REPOSITORY_PREFIX}-academic:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      PORT: 4003
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:4003/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    image: ${ECR_REGISTRY}/${ECR_REPOSITORY_PREFIX}-frontend:${IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      student-service:
+        condition: service_healthy
+      academic-service:
+        condition: service_healthy

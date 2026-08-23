@@ -1,0 +1,46 @@
+version: 0.2
+
+env:
+  variables:
+    ECR_REPOSITORY_PREFIX: student-management
+
+phases:
+  install:
+    commands:
+      - node --version
+      - npm --version
+
+  pre_build:
+    commands:
+      - export IMAGE_TAG="${CODEBUILD_RESOLVED_SOURCE_VERSION:-manual}"
+      - export IMAGE_TAG="${IMAGE_TAG:0:12}"
+      - export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - export ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
+      - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+      - mkdir -p test-results
+
+  build:
+    commands:
+      - cd services/auth-service && npm ci && npm test -- --runInBand && cd ../..
+      - cd services/student-service && npm ci && npm test -- --runInBand && cd ../..
+      - cd services/academic-service && npm ci && npm test -- --runInBand && cd ../..
+      - cd frontend && npm ci && npm run build && cd ..
+      - docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-auth:$IMAGE_TAG" services/auth-service
+      - docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-student:$IMAGE_TAG" services/student-service
+      - docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-academic:$IMAGE_TAG" services/academic-service
+      - docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-frontend:$IMAGE_TAG" frontend
+
+  post_build:
+    commands:
+      - docker push "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-auth:$IMAGE_TAG"
+      - docker push "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-student:$IMAGE_TAG"
+      - docker push "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-academic:$IMAGE_TAG"
+      - docker push "$ECR_REGISTRY/$ECR_REPOSITORY_PREFIX-frontend:$IMAGE_TAG"
+      - printf '{"image_tag":"%s","ecr_registry":"%s"}' "$IMAGE_TAG" "$ECR_REGISTRY" > build-metadata.json
+
+artifacts:
+  files:
+    - deploy/docker-compose.aws.yml
+    - .ebextensions/**/*
+    - build-metadata.json
+  discard-paths: no
