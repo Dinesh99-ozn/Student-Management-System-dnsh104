@@ -64,14 +64,14 @@ cd services/academic-service && npm install && npm test
 
 | Role | Username | Password |
 |---|---|---|
-| Admin | admin | admin123 |
-| Teacher | teacher1 | teacher123 |
-| Teacher | teacher2 | teacher123 |
-| Student | student1 | student123 |
-| Student | student2 | student123 |
-| Student | student3 | student123 |
-| Student | student4 | student123 |
-| Student | student5 | student123 |
+| Admin | admin | redacted (local demo only — change before deploying) |
+| Teacher | teacher1 | redacted (local demo only — change before deploying) |
+| Teacher | teacher2 | redacted (local demo only — change before deploying) |
+| Student | student1 | redacted (local demo only — change before deploying) |
+| Student | student2 | redacted (local demo only — change before deploying) |
+| Student | student3 | redacted (local demo only — change before deploying) |
+| Student | student4 | redacted (local demo only — change before deploying) |
+| Student | student5 | redacted (local demo only — change before deploying) |
 
 ## Connecting to DevOps later
 
