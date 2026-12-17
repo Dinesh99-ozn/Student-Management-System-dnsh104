@@ -114,3 +114,10 @@ The repository now includes the practical CI/CD deliverables:
 The previous Jenkinsfile deployed directly to a fixed EC2 host. That did not fully match the assignment's AWS CodeBuild/Elastic Beanstalk requirement. The replacement Jenkinsfile uses Jenkins as the pipeline controller, CodeBuild for CI/image creation, ECR for image storage and Elastic Beanstalk for deployment.
 
 Do not commit production database passwords or JWT secrets.
+
+## Screenshots
+
+> 📸 Screenshots coming soon.
+
+<!-- Add screenshots here, for example: ![Dashboard](docs/screenshots/dashboard.png) -->
+
